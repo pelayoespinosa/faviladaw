@@ -1,20 +1,25 @@
+name: favila
+
 services:
   api:
     build: .
+    container_name: favila-api
     restart: unless-stopped
     env_file: .env
     environment:
       MONGO_URI: mongodb://mongo:27017/favila
+      # Varios dominios separados por comas: pelayoespinosa.com,www.pelayoespinosa.com
       VIRTUAL_HOST: ${DOMINIO:-localhost}
-      VIRTUAL_PATH: /faviladaw
+      VIRTUAL_PATH: /faviladaw/
       VIRTUAL_DEST: /
       VIRTUAL_PORT: 3000
-      LETSENCRYPT_HOST: ${DOMINIO:-localhost}
+      # Si el certificado no lo gestiona otro contenedor del mismo dominio,
+      # descomenta esta línea para que acme-companion lo pida:
+      # LETSENCRYPT_HOST: ${DOMINIO}
     depends_on:
       mongo:
         condition: service_healthy
     volumes:
-      - ./public:/app/public:ro
       - uploads:/app/uploads
     networks:
       - interna
@@ -22,6 +27,7 @@ services:
 
   mongo:
     image: mongo:7
+    container_name: favila-mongo
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
@@ -41,6 +47,8 @@ networks:
   # Sin salida a internet: solo la API habla con MongoDB
   interna:
     internal: true
-  # Red del proxy inverso (nginx-proxy), creada fuera de este proyecto
+  # Red del proxy inverso (nginx-proxy), creada fuera de este proyecto.
+  # Se llama "proxy" salvo que se indique otra en RED_PROXY (por ejemplo "web").
   proxy:
     external: true
+    name: ${RED_PROXY:-proxy}

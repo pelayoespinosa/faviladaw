@@ -5,6 +5,10 @@ client/ios
 client/resources
 uploads
 public
+data
 deploy
+tests
+favila.docx
 .env
 .git
+.DS_Store

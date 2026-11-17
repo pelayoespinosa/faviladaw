@@ -15,36 +15,40 @@ licencia no comercial (ver `LICENSE`).
 ## Despliegue con Docker
 
 El servidor se compone de dos contenedores (`api` y `mongo`) definidos en
-`docker-compose.yml`. MongoDB solo está en una red interna, sin puertos publicados, y la
-API se publica a través de un proxy inverso (nginx-proxy con acme-companion) que
-gestiona HTTPS con Let's Encrypt y la ruta `/faviladaw`.
+`docker-compose.yml`. El `Dockerfile` compila el cliente dentro de la propia imagen, así que
+no hace falta Node en el servidor. MongoDB solo está en una red interna, sin puertos
+publicados, y la API se publica a través de un proxy inverso (nginx-proxy) con la ruta
+`/faviladaw`.
 
 ### Requisitos
 
 - Docker con el plugin Compose.
-- nginx-proxy y acme-companion en marcha, conectados a una red Docker llamada `proxy`
-  (`docker network create proxy` si todavía no existe).
+- nginx-proxy en marcha y una red Docker compartida con él. Por defecto se llama `proxy`
+  (`docker network create proxy` si todavía no existe); si la tuya se llama de otra forma,
+  indícala en `RED_PROXY`.
+- HTTPS: el certificado lo gestiona acme-companion. Si ya lo pide otro contenedor del mismo
+  dominio, no hay que hacer nada; si no, descomenta `LETSENCRYPT_HOST` en `docker-compose.yml`.
 
 ### Pasos
 
 1. Copiar `.env.example` a `.env` y rellenar, como mínimo:
    - `JWT_SECRET`: una cadena larga y aleatoria.
-   - `DOMINIO`: el dominio público (por ejemplo `pelayoespinosa.com`).
-2. Compilar el cliente, que se genera en `public/`:
-   ```bash
-   cd client && npm ci && npm run build && cd ..
-   ```
-3. Levantar los contenedores:
+   - `DOMINIO`: el dominio público; admite varios separados por comas
+     (por ejemplo `pelayoespinosa.com,www.pelayoespinosa.com`).
+   - `RED_PROXY`: el nombre de la red del proxy, si no es `proxy`.
+2. Construir y levantar los contenedores:
    ```bash
    docker compose up -d --build
    ```
-4. (Opcional) Cargar los datos de demostración de `bbdd-demo/`:
+3. (Opcional) Cargar los datos de demostración, que ya van dentro de la imagen.
+   **Borra** las colecciones que carga, así que solo en una base de pruebas:
    ```bash
-   docker compose run --rm -v "$PWD/bbdd-demo:/app/bbdd-demo:ro" api node bbdd-demo/importar.js
+   docker compose run --rm api node bbdd-demo/importar.js
    ```
 
-La aplicación queda en `https://<DOMINIO>/faviladaw`. Los documentos subidos se guardan
-en el volumen `uploads` y la base de datos en el volumen `mongo-datos`.
+La aplicación queda en `https://<DOMINIO>/faviladaw`. Los documentos subidos se guardan en
+el volumen `uploads` y la base de datos en el volumen `mongo-datos`. La imagen incluye un
+comprobador de salud (`docker compose ps` muestra `healthy` cuando responde).
 
 ## Datos de demostración
 
