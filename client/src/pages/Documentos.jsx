@@ -72,6 +72,8 @@ export default function Documentos() {
     return enCarpeta && enBusqueda;
   });
 
+  const nombreDe = e => e?.nombre_display || (e?.apellidos ? `${e.apellidos}, ${e.nombre}` : e?.nombre) || '';
+
   const fmtDestinatario = (doc) => {
     if (doc.tipo_destinatario === 'todos') return 'Todos los empleados';
     if (doc.tipo_destinatario === 'grupo') return `Grupo: ${doc.grupo}`;
@@ -386,7 +388,7 @@ export default function Documentos() {
       {detalle && (() => {
         const confirmacionesFiltradas = detalle.confirmaciones.filter(f => {
           const confirmado = f.recibido && f.conforme;
-          const nombre = normalizar(f.empleado?.nombre_display||f.empleado?.nombre);
+          const nombre = normalizar(nombreDe(f.empleado));
           const coincideNombre = !busqConfirmacion || nombre.includes(normalizar(busqConfirmacion));
           const coincideEstado = filtroConfirmacion === 'todos'
             || (filtroConfirmacion === 'confirmado' &&  confirmado)
@@ -449,7 +451,7 @@ export default function Documentos() {
                         {confirmado ? '✓' : '·'}
                       </div>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 500, fontSize: 13 }}>{f.empleado?.nombre_display || 'Empleado'}</div>
+                        <div style={{ fontWeight: 500, fontSize: 13 }}>{nombreDe(f.empleado) || 'Empleado'}</div>
                         <div style={{ fontSize: 11, color: f.recibido ? 'var(--accent)' : 'var(--text-3)' }}>
                           {f.recibido ? `Recibido el ${fmt(f.fecha_recibido)}` : 'Recibido: pendiente'}
                         </div>
@@ -458,7 +460,7 @@ export default function Documentos() {
                         </div>
                       </div>
                       {confirmado && f.empleado?._id && (
-                        <button className="btn-edit" onClick={() => descargarArchivo(`/documentos/${detalle._id}/justificante`, `justificante-${f.empleado?.nombre_display || 'empleado'}.pdf`, { empleado: f.empleado._id })}>Justificante</button>
+                        <button className="btn-edit" onClick={() => descargarArchivo(`/documentos/${detalle._id}/justificante`, `justificante-${nombreDe(f.empleado) || 'empleado'}.pdf`, { empleado: f.empleado._id })}>Justificante</button>
                       )}
                     </div>
                   );
