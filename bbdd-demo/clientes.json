@@ -3142,18 +3142,16 @@
         }
       }
     ],
-    "lat": 43.419988,
-    "lng": -4.768015,
-    "geocoded_at": {
-      "$date": "2026-09-30T08:00:00.000Z"
-    },
-    "geocode_error": null,
-    "geocode_manual": true,
+    "lat": null,
+    "lng": null,
+    "geocoded_at": null,
+    "geocode_error": "Dirección modificada recientemente: pendiente de geocodificar",
+    "geocode_manual": false,
     "createdAt": {
       "$date": "2026-09-30T08:00:00.000Z"
     },
     "updatedAt": {
-      "$date": "2026-09-30T08:00:00.000Z"
+      "$date": "2026-10-08T09:00:00.000Z"
     },
     "__v": 0
   },
