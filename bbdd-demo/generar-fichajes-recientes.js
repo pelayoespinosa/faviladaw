@@ -1,5 +1,5 @@
 // Amplía fichajes.json con los fichajes posteriores a los ya generados, hasta una fecha
-// final (por defecto el 17 de noviembre de 2026), siguiendo las mismas reglas que el resto de
+// final (por defecto el 7 de diciembre de 2026), siguiendo las mismas reglas que el resto de
 // la demo: turnos semanales, ausencias y coberturas. Casi todos quedan cerrados.
 // Además reparte un ejemplo de cada casuística de ubicación: sin confirmar, fuera de zona,
 // cada tipo de sospecha, combinaciones, sin referencia con cada motivo, fichajes justificados,
@@ -45,7 +45,7 @@ const minutos = (hhmm) => parseInt(hhmm.slice(0, 2), 10) * 60 + parseInt(hhmm.sl
 const aFecha = (f, min) => new Date(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), Math.floor(min / 60), Math.round(min % 60));
 const M_POR_GRADO = 111000;
 
-const FIN = process.argv[2] || '2026-11-17';
+const FIN = process.argv[2] || '2026-12-07';
 const fechaFin = new Date(`${FIN}T00:00:00Z`);
 
 const empleados = leer('empleados.json');
@@ -97,7 +97,8 @@ const sinCoordenadas = Object.keys(turnosPorCliente).sort()[Math.floor(Object.ke
 const coordenadasOriginales = { lat: clienteDe[sinCoordenadas].lat, lng: clienteDe[sinCoordenadas].lng };
 
 // ---- generación de los fichajes normales ----
-let contador = 0x1700;
+// los identificadores nuevos continúan a partir del mayor que ya existe, para no pisar fichajes anteriores
+let contador = Math.max(0x1700, ...fichajes.map((f) => parseInt(idDe(f._id).slice(2), 16)));
 const oid = () => ({ $oid: 'f7' + (++contador).toString(16).padStart(22, '0') });
 const punto = (lat, lng, fecha, maxM) => {
   const ang = rnd() * Math.PI * 2, dist = 8 + rnd() * maxM;
