@@ -22,7 +22,11 @@ publicados, y la API se publica a través de un proxy inverso (nginx-proxy) con 
 
 ### Requisitos
 
+- Un servidor Linux con 1 CPU, 1 GB de RAM y 5 GB de disco libre. Con la demo cargada
+  (6.600 fichajes) los contenedores usan unos 60 MB (API) y 240 MB (MongoDB) de memoria;
+  las imágenes ocupan unos 1,7 GB y los datos, unos 0,5 GB.
 - Docker con el plugin Compose.
+- Un dominio apuntando al servidor y los puertos 80 y 443 abiertos.
 - nginx-proxy en marcha y una red Docker compartida con él. Por defecto se llama `proxy`
   (`docker network create proxy` si todavía no existe); si la tuya se llama de otra forma,
   indícala en `RED_PROXY`.
@@ -49,6 +53,39 @@ publicados, y la API se publica a través de un proxy inverso (nginx-proxy) con 
 La aplicación queda en `https://<DOMINIO>/faviladaw`. Los documentos subidos se guardan en
 el volumen `uploads` y la base de datos en el volumen `mongo-datos`. La imagen incluye un
 comprobador de salud (`docker compose ps` muestra `healthy` cuando responde).
+
+## Copias de seguridad y restauración
+
+Lo que no se puede volver a generar son la base de datos y los documentos subidos. Los dos
+scripts de `scripts/` se ejecutan en el servidor, sin parar los contenedores:
+
+```bash
+DESTINO=/ruta/copias ./scripts/copia-seguridad.sh
+```
+
+Crea `mongo-AAAAMMDD-HHMM.archive.gz` (volcado de MongoDB) y `documentos-AAAAMMDD-HHMM.tgz`
+(carpeta de documentos), comprueba que se pueden leer y borra las copias de más de
+`RETENCION_DIAS` días (14 por defecto). Los ficheros solo los puede leer su propietario,
+porque contienen datos personales. Para hacerla cada día a las 4:00:
+
+```cron
+0 4 * * * cd /ruta/favila && DESTINO=/ruta/copias ./scripts/copia-seguridad.sh >> /ruta/copias/copia.log 2>&1
+```
+
+Conviene guardar también una copia fuera del servidor (otro disco o equipo).
+
+Para restaurar una copia:
+
+```bash
+./scripts/restaurar-copia.sh copias/mongo-AAAAMMDD-HHMM.archive.gz copias/documentos-AAAAMMDD-HHMM.tgz
+```
+
+Sustituye la base de datos y los documentos actuales, así que pide escribir `restaurar`.
+Para comprobar una copia sin tocar nada, `BASE_DESTINO=favila_prueba` restaura solo la base
+de datos en otra base (bórrala después con `db.dropDatabase()` desde `mongosh`).
+
+Si el servidor se pierde por completo: instalar Docker, copiar el proyecto y su `.env`,
+`docker compose up -d --build`, y restaurar la última copia con el script anterior.
 
 ## Datos de demostración
 
